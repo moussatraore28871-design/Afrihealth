@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0d1f16">
+<title>AfriHealth</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+:root{--g1:#1a6b3c;--g2:#2d9b5a;--gold:#f0c46a;--dark:#0d1f16;--card:#ffffff0d;--border:#ffffff18;--text:#f0f7f2;--muted:#ffffff70;--red:#e74c3c;--orange:#f39c12;}
+html,body{width:100%;min-height:100%;overflow-x:hidden;}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--dark);color:var(--text);font-size:15px;}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:999;background:rgba(13,31,22,.97);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:.65rem 1rem;}
+.hrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:.45rem;}
+.logo{font-size:1.3rem;font-weight:900;color:var(--gold);}
+.logo span{color:var(--g2);}
+.langs{display:flex;flex-wrap:wrap;gap:.25rem;}
+.lb{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:.2rem .5rem;border-radius:2rem;font-size:.68rem;cursor:pointer;font-family:inherit;transition:.15s;}
+.lb.on{background:var(--g1);border-color:var(--g2);color:#fff;}
+
+/* TABS */
+.tabs{display:flex;background:rgba(13,31,22,.97);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:.6rem .75rem;font-size:.72rem;font-weight:600;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:.2s;}
+.tab.on{color:var(--g2);border-bottom-color:var(--g2);}
+
+/* PAGES */
+.pg{display:none;}
+.pg.show{display:block;}
+
+/* COMMON */
+.section-wrap{padding:1.1rem 1rem;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1.1rem;margin-bottom:.8rem;}
+.card h3{font-size:.92rem;font-weight:700;margin-bottom:.55rem;}
+.card ul{list-style:none;}
+.card li{padding:.32rem 0;color:rgba(255,255,255,.72);font-size:.82rem;display:flex;gap:.4rem;border-bottom:1px solid rgba(255,255,255,.05);}
+.card li:last-child{border:none;}
+.card li::before{content:'→';color:var(--g2);flex-shrink:0;margin-top:1px;}
+.badge{display:inline-block;background:rgba(240,196,106,.12);border:1px solid rgba(240,196,106,.35);color:var(--gold);padding:.22rem .8rem;border-radius:2rem;font-size:.68rem;letter-spacing:1px;text-transform:uppercase;margin-bottom:.9rem;}
+.ub{display:inline-block;padding:.25rem .85rem;border-radius:2rem;font-size:.72rem;font-weight:700;margin:.3rem 0 .55rem;}
+.u-h{background:rgba(192,57,43,.18);color:var(--red);border:1px solid rgba(192,57,43,.4);}
+.u-m{background:rgba(230,126,34,.18);color:var(--orange);border:1px solid rgba(230,126,34,.4);}
+.u-l{background:rgba(45,155,90,.18);color:var(--g2);border:1px solid rgba(45,155,90,.4);}
+.disclaimer{text-align:center;padding:.5rem 1rem 1.2rem;color:var(--muted);font-size:.68rem;line-height:1.6;}
+.inp{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--text);padding:.75rem .95rem;border-radius:.7rem;font-size:.95rem;font-family:inherit;outline:none;-webkit-appearance:none;}
+.inp:focus{border-color:var(--g2);}
+.btn-green{background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;padding:.72rem 1.4rem;border-radius:2rem;font-family:inherit;font-size:.9rem;font-weight:700;cursor:pointer;}
+.btn-outline{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--muted);padding:.7rem 1.1rem;border-radius:2rem;cursor:pointer;font-family:inherit;font-size:.88rem;}
+
+/* HOME */
+.hero{text-align:center;padding:1.8rem 1.25rem 1rem;}
+.hero h1{font-size:1.75rem;font-weight:900;line-height:1.15;margin-bottom:.6rem;}
+.hero h1 em{color:var(--g2);font-style:normal;}
+.hero p{color:var(--muted);font-size:.86rem;line-height:1.6;margin-bottom:1.3rem;}
+.cta{display:block;width:100%;max-width:300px;margin:0 auto;background:linear-gradient(135deg,var(--g1),var(--g2));color:#fff;border:none;padding:.85rem 2rem;border-radius:3rem;font-size:.95rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:0 6px 22px rgba(26,107,60,.5);}
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;padding:.8rem 1rem 1rem;}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:.75rem;padding:.7rem .4rem;text-align:center;}
+.feat-card .ico{font-size:1.3rem;}
+.feat-card h4{font-size:.62rem;font-weight:700;margin-top:.15rem;}
+
+/* FORM */
+.fw{padding:1.1rem 1rem;}
+.prog-wrap{background:rgba(255,255,255,.08);height:3px;border-radius:2px;margin-bottom:1.7rem;overflow:hidden;}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--g1),var(--gold));border-radius:2px;transition:width .4s;}
+.step{display:none;animation:fi .3s ease;}
+.step.show{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.slbl{font-size:.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--gold);margin-bottom:.25rem;}
+.step h2{font-size:1.3rem;font-weight:900;margin-bottom:.25rem;}
+.step .sub{color:var(--muted);font-size:.83rem;margin-bottom:1rem;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin-bottom:.95rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.4rem;margin-bottom:.95rem;}
+.opt{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted);padding:.72rem .5rem;border-radius:.7rem;cursor:pointer;font-family:inherit;font-size:.78rem;display:flex;align-items:center;gap:.35rem;transition:all .15s;text-align:left;width:100%;}
+.opt:active{transform:scale(.97);}
+.opt.on{background:rgba(45,155,90,.22);border-color:var(--g2);color:#fff;}
+.navrow{display:flex;gap:.5rem;margin-top:1rem;}
+.btnb{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--muted);padding:.68rem .95rem;border-radius:2rem;cursor:pointer;font-family:inherit;font-size:.86rem;}
+.btnn{flex:1;background:linear-gradient(135deg,var(--g1),var(--g2));border:none;color:#fff;padding:.68rem 1rem;border-radius:2rem;cursor:pointer;font-family:inherit;font-size:.9rem;font-weight:700;}
+.btnn:active,.btnb:active{opacity:.8;}
+
+/* RESULT */
+.rw{padding:1.1rem 1rem;}
+.rhead{text-align:center;margin-bottom:1.2rem;}
+.rhead h2{font-size:1.45rem;font-weight:900;}
+.ai-card{background:rgba(36,113,163,.1);border:1px solid rgba(36,113,163,.28);border-radius:.9rem;padding:1.1rem;margin-bottom:.8rem;}
+.ai-card h3{font-size:.9rem;font-weight:700;color:#7fb3d3;margin-bottom:.65rem;}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.15);border-top-color:var(--g2);border-radius:50%;animation:sp .7s linear infinite;margin-right:.4rem;vertical-align:middle;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ai-txt{color:rgba(255,255,255,.82);font-size:.83rem;line-height:1.72;}
+.map-card{background:var(--card);border:1px solid var(--border);border-radius:.9rem;overflow:hidden;margin-bottom:.8rem;}
+.map-card h3{padding:.85rem 1.1rem .35rem;font-size:.9rem;font-weight:700;}
+#the-map{height:220px;width:100%;}
+.map-note{padding:.4rem 1.1rem;font-size:.67rem;color:var(--muted);}
+.share-row{display:flex;gap:.5rem;margin-bottom:.8rem;}
+.share-btn{flex:1;padding:.65rem;border-radius:.7rem;border:none;cursor:pointer;font-family:inherit;font-size:.8rem;font-weight:700;display:flex;align-items:center;justify-content:center;gap:.35rem;}
+.wa-btn{background:#25D366;color:#fff;}
+.sms-btn{background:rgba(255,255,255,.1);border:1px solid var(--border);color:var(--text);}
+.rbtn{width:100%;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);color:var(--text);padding:.82rem;border-radius:2rem;font-family:inherit;font-size:.9rem;cursor:pointer;margin-top:.4rem;}
+
+/* SEARCH */
+.search-box{display:flex;gap:.5rem;margin-bottom:1rem;}
+.search-box .inp{flex:1;}
+.mic-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:44px;height:44px;border-radius:50%;cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.2s;}
+.mic-btn.listening{background:rgba(231,76,60,.25);border-color:var(--red);animation:pulse 1s infinite;}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,76,60,.4)}50%{box-shadow:0 0 0 8px rgba(231,76,60,0)}}
+.disease-card{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1rem;margin-bottom:.7rem;cursor:pointer;transition:.2s;}
+.disease-card:hover,.disease-card:active{border-color:var(--g2);background:rgba(45,155,90,.08);}
+.disease-card h4{font-size:.9rem;font-weight:700;margin-bottom:.25rem;}
+.disease-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.disease-detail{background:rgba(45,155,90,.06);border:1px solid rgba(45,155,90,.2);border-radius:.9rem;padding:1.1rem;margin-bottom:.8rem;}
+.disease-detail h3{font-size:1rem;font-weight:700;margin-bottom:.7rem;color:var(--g2);}
+.dtag{display:inline-block;background:rgba(240,196,106,.12);border:1px solid rgba(240,196,106,.3);color:var(--gold);padding:.15rem .55rem;border-radius:2rem;font-size:.67rem;margin:.15rem .1rem;}
+.no-result{text-align:center;padding:2rem 1rem;color:var(--muted);}
+
+/* AI CHAT */
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 160px);}
+.chat-msgs{flex:1;overflow-y:auto;padding:.8rem 1rem;display:flex;flex-direction:column;gap:.7rem;}
+.msg{max-width:88%;padding:.75rem .95rem;border-radius:1rem;font-size:.83rem;line-height:1.65;}
+.msg.user{background:var(--g1);color:#fff;align-self:flex-end;border-bottom-right-radius:.2rem;}
+.msg.ai{background:rgba(255,255,255,.08);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:.2rem;}
+.msg.ai.typing{color:var(--muted);}
+.chat-input-row{padding:.7rem 1rem;border-top:1px solid var(--border);display:flex;gap:.45rem;align-items:center;background:rgba(13,31,22,.98);}
+.chat-inp{flex:1;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--text);padding:.65rem .9rem;border-radius:2rem;font-size:.88rem;font-family:inherit;outline:none;}
+.chat-inp:focus{border-color:var(--g2);}
+.send-btn{background:var(--g1);border:none;color:#fff;width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.send-btn:active{opacity:.8;}
+.speak-btn{background:var(--card);border:1px solid var(--border);color:var(--text);width:40px;height:40px;border-radius:50%;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.speak-btn.listening{background:rgba(231,76,60,.25);border-color:var(--red);}
+
+/* EXPERTS */
+.country-filter{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.5rem;margin-bottom:1rem;scrollbar-width:none;}
+.country-filter::-webkit-scrollbar{display:none;}
+.cfbtn{background:var(--card);border:1px solid var(--border);color:var(--muted);padding:.3rem .7rem;border-radius:2rem;font-size:.72rem;cursor:pointer;white-space:nowrap;font-family:inherit;transition:.15s;}
+.cfbtn.on{background:var(--g1);border-color:var(--g2);color:#fff;}
+.expert-card{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:1rem;margin-bottom:.7rem;}
+.expert-card .name{font-size:.92rem;font-weight:700;margin-bottom:.2rem;}
+.expert-card .spec{font-size:.78rem;color:var(--g2);margin-bottom:.25rem;}
+.expert-card .loc{font-size:.75rem;color:var(--muted);}
+.expert-card .tags{margin-top:.5rem;display:flex;flex-wrap:wrap;gap:.25rem;}
+.etag{background:rgba(240,196,106,.1);border:1px solid rgba(240,196,106,.25);color:var(--gold);padding:.12rem .45rem;border-radius:2rem;font-size:.65rem;}
+.country-section h3{font-size:1rem;font-weight:700;margin:1.2rem 0 .7rem;display:flex;align-items:center;gap:.4rem;}
+.country-rank{background:rgba(240,196,106,.1);border:1px solid rgba(240,196,106,.25);border-radius:.9rem;padding:1rem;margin-bottom:.8rem;}
+.country-rank h4{font-size:.9rem;font-weight:700;color:var(--gold);margin-bottom:.4rem;}
+.country-rank p{font-size:.78rem;color:rgba(255,255,255,.7);line-height:1.55;}
+
+/* HISTORY */
+.hist-empty{text-align:center;padding:2.5rem 1rem;color:var(--muted);}
+.hist-empty .ico{font-size:2rem;margin-bottom:.6rem;}
+.hist-item{background:var(--card);border:1px solid var(--border);border-radius:.9rem;padding:.95rem;margin-bottom:.65rem;position:relative;}
+.hist-item h4{font-size:.88rem;font-weight:700;margin-bottom:.2rem;}
+.hist-item p{font-size:.75rem;color:var(--muted);}
+.hist-item .del{position:absolute;top:.7rem;right:.7rem;background:rgba(192,57,43,.2);border:1px solid rgba(192,57,43,.4);color:var(--red);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:.75rem;display:flex;align-items:center;justify-content:center;}
+.hist-tag{display:inline-block;background:rgba(45,155,90,.15);border:1px solid rgba(45,155,90,.3);color:var(--g2);padding:.12rem .45rem;border-radius:2rem;font-size:.65rem;margin:.12rem .1rem;}
+
+/* EMERGENCY */
+.country-select{width:100%;background:rgba(255,255,255,.07);border:1px solid var(--border);color:var(--text);padding:.72rem .9rem;border-radius:.7rem;font-size:.9rem;font-family:inherit;outline:none;margin-bottom:1rem;-webkit-appearance:none;cursor:pointer;}
+.urg-card{background:rgba(192,57,43,.1);border:1px solid rgba(192,57,43,.35);border-radius:.9rem;padding:1rem;margin-bottom:.7rem;}
+.urg-card h4{font-size:.85rem;font-weight:700;color:var(--red);margin-bottom:.55rem;}
+.urg-num{display:flex;align-items:center;justify-content:space-between;padding:.38rem 0;border-bottom:1px solid rgba(255,255,255,.06);}
+.urg-num:last-child{border:none;}
+.urg-num span{font-size:.8rem;color:var(--muted);}
+.urg-num a{font-size:.95rem;font-weight:700;color:var(--gold);text-decoration:none;}
+
+@media(max-width:360px){.grid2,.grid3{grid-template-columns:1fr;}.feat-grid{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <div class="logo">Afri<span>Health</span></div>
+  </div>
+  <div class="langs">
+    <button class="lb on" onclick="setL('fr',this)">FR</button>
+    <button class="lb" onclick="setL('en',this)">EN</button>
+    <button class="lb" onclick="setL('sw',this)">SW</button>
+    <button class="lb" onclick="setL('ha',this)">HA</button>
+    <button class="lb" onclick="setL('wo',this)">WO</button>
+    <button class="lb" onclick="setL('ln',this)">LN</button>
+    <button class="lb" onclick="setL('dyu',this)">DYU</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab on"  id="tab-home"      onclick="switchTab('home')">🏠 Accueil</div>
+  <div class="tab"     id="tab-form"      onclick="switchTab('form')">🩺 Diagnostic</div>
+  <div class="tab"     id="tab-search"    onclick="switchTab('search')">🔍 Maladies</div>
+  <div class="tab"     id="tab-chat"      onclick="switchTab('chat')">🤖 IA Santé</div>
+  <div class="tab"     id="tab-experts"   onclick="switchTab('experts')">🏆 Experts</div>
+  <div class="tab"     id="tab-history"   onclick="switchTab('history')">📋 Historique</div>
+  <div class="tab"     id="tab-emergency" onclick="switchTab('emergency')">🆘 Urgences</div>
+</div>
+
+<!-- ══ HOME ══ -->
+<div class="pg show" id="pg-home">
+  <div class="hero">
+    <div class="badge">🌍 AfriHealth v6</div>
+    <h1 id="el-h1">La santé pour <em>tous</em> les Africains</h1>
+    <p id="el-sub">Diagnostic IA · Recherche maladies · Chat santé · Vocal · Experts africains</p>
+    <button class="cta" onclick="switchTab('form')" id="el-cta">Commencer le diagnostic →</button>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-card"><div class="ico">🩺</div><h4>Diagnostic</h4></div>
+    <div class="feat-card"><div class="ico">🔍</div><h4>Maladies</h4></div>
+    <div class="feat-card"><div class="ico">🤖</div><h4>IA Chat</h4></div>
+    <div class="feat-card"><div class="ico">🎙️</div><h4>Vocal</h4></div>
+    <div class="feat-card"><div class="ico">🏆</div><h4>Experts</h4></div>
+    <div class="feat-card"><div class="ico">🆘</div><h4>Urgences</h4></div>
+  </div>
+  <p class="disclaimer">⚠️ AfriHealth est un outil d'orientation uniquement. Il ne remplace pas un médecin professionnel.</p>
+</div>
+
+<!-- ══ FORM ══ -->
+<div class="pg" id="pg-form">
+  <div class="fw">
+    <div class="prog-wrap"><div class="prog-bar" id="prog" style="width:20%"></div></div>
+    <div class="step show" id="s1">
+      <div class="slbl" id="el-s1l">Étape 1/5 — Identité</div>
+      <h2 id="el-s1h">Qui êtes-vous ?</h2>
+      <p class="sub" id="el-s1p">Ces informations personnalisent votre diagnostic.</p>
+      <input class="inp" id="f-name" type="text" placeholder="Prénom / Name" style="margin-bottom:.7rem"/>
+      <input class="inp" id="f-age" type="number" placeholder="Âge / Age" min="1" max="120"/>
+      <div class="grid3" style="margin-top:.7rem">
+        <button class="opt" onclick="sel('gender','m',this)">👨 <span id="el-gm">Homme</span></button>
+        <button class="opt" onclick="sel('gender','f',this)">👩 <span id="el-gf">Femme</span></button>
+        <button class="opt" onclick="sel('gender','c',this)">🧒 <span id="el-gc">Enfant</span></button>
+      </div>
+      <div class="navrow"><button class="btnn" onclick="goS(2)" id="el-n1">Continuer →</button></div>
+    </div>
+    <div class="step" id="s2">
+      <div class="slbl" id="el-s2l">Étape 2/5 — Symptôme</div>
+      <h2 id="el-s2h">Qu'est-ce qui vous dérange ?</h2>
+      <p class="sub" id="el-s2p">Symptôme principal.</p>
+      <div class="grid2">
+        <button class="opt" onclick="sel('main','fievre',this)">🌡️ <span id="el-sy1">Fièvre</span></button>
+        <button class="opt" onclick="sel('main','toux',this)">😮‍💨 <span id="el-sy2">Toux</span></button>
+        <button class="opt" onclick="sel('main','peau',this)">🔴 <span id="el-sy3">Peau</span></button>
+        <button class="opt" onclick="sel('main','ventre',this)">🤢 <span id="el-sy4">Ventre</span></button>
+        <button class="opt" onclick="sel('main','tete',this)">🤕 <span id="el-sy5">Tête</span></button>
+        <button class="opt" onclick="sel('main','fatigue',this)">😴 <span id="el-sy6">Fatigue</span></button>
+      </div>
+      <div class="navrow">
+        <button class="btnb" onclick="goS(1)" id="el-b2">← Retour</button>
+        <button class="btnn" onclick="goS(3)" id="el-n2">Continuer →</button>
+      </div>
+    </div>
+    <div class="step" id="s3">
+      <div class="slbl" id="el-s3l">Étape 3/5 — Durée</div>
+      <h2 id="el-s3h">Depuis combien de temps ?</h2>
+      <p class="sub" id="el-s3p">La durée est essentielle.</p>
+      <div class="grid2">
+        <button class="opt" onclick="sel('dur','1j',this)">🕐 <span id="el-d1">< 24h</span></button>
+        <button class="opt" onclick="sel('dur','3j',this)">📅 <span id="el-d2">2-3 jours</span></button>
+        <button class="opt" onclick="sel('dur','1s',this)">🗓️ <span id="el-d3">4-7 jours</span></button>
+        <button class="opt" onclick="sel('dur','2s',this)">📆 <span id="el-d4">+1 semaine</span></button>
+      </div>
+      <div class="navrow">
+        <button class="btnb" onclick="goS(2)" id="el-b3">← Retour</button>
+        <button class="btnn" onclick="goS(4)" id="el-n3">Continuer →</button>
+      </div>
+    </div>
+    <div class="step" id="s4">
+      <div class="slbl" id="el-s4l">Étape 4/5 — Autres symptômes</div>
+      <h2 id="el-s4h">Avez-vous aussi…</h2>
+      <p class="sub" id="el-s4p">Sélectionnez tout ce qui s'applique.</p>
+      <div class="grid2">
+        <button class="opt" onclick="tog('frissons',this)">🥶 <span id="el-a1">Frissons</span></button>
+        <button class="opt" onclick="tog('vomit',this)">🤮 <span id="el-a2">Vomissements</span></button>
+        <button class="opt" onclick="tog('diarrhee',this)">💧 <span id="el-a3">Diarrhée</span></button>
+        <button class="opt" onclick="tog('douleurs',this)">😣 <span id="el-a4">Douleurs</span></button>
+        <button class="opt" onclick="tog('sueurs',this)">💦 <span id="el-a5">Sueurs nocturnes</span></button>
+        <button class="opt" onclick="tog('appetit',this)">🍽️ <span id="el-a6">Perte d'appétit</span></button>
+      </div>
+      <div class="navrow">
+        <button class="btnb" onclick="goS(3)" id="el-b4">← Retour</button>
+        <button class="btnn" onclick="goS(5)" id="el-n4">Continuer →</button>
+      </div>
+    </div>
+    <div class="step" id="s5">
+      <div class="slbl" id="el-s5l">Étape 5/5 — Confirmation</div>
+      <h2 id="el-s5h">Vérifiez vos informations</h2>
+      <p class="sub" id="el-s5p">Tout est correct ?</p>
+      <div class="card" id="summary"></div>
+      <div class="navrow">
+        <button class="btnb" onclick="goS(4)" id="el-b5">← Modifier</button>
+        <button class="btnn" onclick="doResult()" id="el-an">🔍 Analyser →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ RESULT ══ -->
+<div class="pg" id="pg-result">
+  <div class="rw" id="result-inner"></div>
+</div>
+
+<!-- ══ SEARCH ══ -->
+<div class="pg" id="pg-search">
+  <div class="section-wrap">
+    <h2 style="font-size:1.2rem;font-weight:900;margin-bottom:.8rem">🔍 Recherche de Maladies</h2>
+    <div class="search-box">
+      <input class="inp" id="search-inp" type="text" placeholder="Ex: paludisme, diabète, choléra…" oninput="searchDiseases(this.value)"/>
+      <button class="mic-btn" id="search-mic" onclick="startVoiceSearch()" title="Recherche vocale">🎙️</button>
+    </div>
+    <div id="voice-status" style="font-size:.75rem;color:var(--muted);margin-bottom:.6rem;text-align:center;display:none"></div>
+    <div id="search-results"></div>
+  </div>
+</div>
+
+<!-- ══ CHAT ══ -->
+<div class="pg" id="pg-chat">
+  <div class="chat-wrap">
+    <div class="chat-msgs" id="chat-msgs">
+      <div class="msg ai">👋 Bonjour ! Je suis votre assistant santé AfriHealth. Posez-moi toutes vos questions sur la santé, les maladies, les médicaments, la nutrition ou tout ce qui concerne votre bien-être. Je peux aussi vous répondre en vocal !</div>
+    </div>
+    <div class="chat-input-row">
+      <button class="speak-btn" id="chat-mic" onclick="startChatVoice()" title="Parler">🎙️</button>
+      <input class="chat-inp" id="chat-inp" type="text" placeholder="Posez votre question…" onkeydown="if(event.key==='Enter')sendChat()"/>
+      <button class="send-btn" onclick="sendChat()">➤</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ EXPERTS ══ -->
+<div class="pg" id="pg-experts">
+  <div class="section-wrap">
+    <h2 style="font-size:1.2rem;font-weight:900;margin-bottom:.3rem">🏆 Médecine en Afrique</h2>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Pays leaders et experts reconnus du continent</p>
+    <div class="country-filter" id="expert-filter">
+      <button class="cfbtn on" onclick="filterExperts('all',this)">🌍 Tous</button>
+      <button class="cfbtn" onclick="filterExperts('EG',this)">🇪🇬 Égypte</button>
+      <button class="cfbtn" onclick="filterExperts('ZA',this)">🇿🇦 Afrique du Sud</button>
+      <button class="cfbtn" onclick="filterExperts('NG',this)">🇳🇬 Nigeria</button>
+      <button class="cfbtn" onclick="filterExperts('MA',this)">🇲🇦 Maroc</button>
+      <button class="cfbtn" onclick="filterExperts('TN',this)">🇹🇳 Tunisie</button>
+      <button class="cfbtn" onclick="filterExperts('KE',this)">🇰🇪 Kenya</button>
+      <button class="cfbtn" onclick="filterExperts('SN',this)">🇸🇳 Sénégal</button>
+      <button class="cfbtn" onclick="filterExperts('CI',this)">🇨🇮 Côte d'Ivoire</button>
+      <button class="cfbtn" onclick="filterExperts('ET',this)">🇪🇹 Éthiopie</button>
+    </div>
+    <div id="experts-list"></div>
+  </div>
+</div>
+
+<!-- ══ HISTORY ══ -->
+<div class="pg" id="pg-history">
+  <div class="section-wrap">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <h2 style="font-size:1.2rem;font-weight:900">📋 Historique</h2>
+      <button onclick="clearHistory()" style="background:rgba(192,57,43,.15);border:1px solid rgba(192,57,43,.3);color:var(--red);padding:.3rem .7rem;border-radius:2rem;font-size:.7rem;cursor:pointer;">Tout effacer</button>
+    </div>
+    <div id="hist-list"></div>
+  </div>
+</div>
+
+<!-- ══ EMERGENCY ══ -->
+<div class="pg" id="pg-emergency">
+  <div class="section-wrap">
+    <h2 style="font-size:1.2rem;font-weight:900;margin-bottom:.3rem">🆘 Numéros d'urgence</h2>
+    <p style="font-size:.78rem;color:var(--muted);margin-bottom:.9rem">Sélectionnez votre pays africain</p>
+    <select class="country-select" onchange="showEmerg(this.value)">
+      <option value="">-- Choisir un pays --</option>
+      <option value="CI">🇨🇮 Côte d'Ivoire</option>
+      <option value="SN">🇸🇳 Sénégal</option>
+      <option value="CM">🇨🇲 Cameroun</option>
+      <option value="ML">🇲🇱 Mali</option>
+      <option value="BF">🇧🇫 Burkina Faso</option>
+      <option value="GN">🇬🇳 Guinée</option>
+      <option value="CD">🇨🇩 Congo (RDC)</option>
+      <option value="CG">🇨🇬 Congo (Brazzaville)</option>
+      <option value="MG">🇲🇬 Madagascar</option>
+      <option value="TZ">🇹🇿 Tanzanie</option>
+      <option value="KE">🇰🇪 Kenya</option>
+      <option value="GH">🇬🇭 Ghana</option>
+      <option value="NG">🇳🇬 Nigeria</option>
+      <option value="MA">🇲🇦 Maroc</option>
+      <option value="TN">🇹🇳 Tunisie</option>
+      <option value="DZ">🇩🇿 Algérie</option>
+      <option value="EG">🇪🇬 Égypte</option>
+      <option value="ZA">🇿🇦 Afrique du Sud</option>
+      <option value="ET">🇪🇹 Éthiopie</option>
+    </select>
+    <div id="emerg-out"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DISEASE DATABASE (50+ maladies)
+// ══════════════════════════════════════════
+const DISEASES = [
+  {id:'paludisme',name:'Paludisme (Malaria)',emoji:'🦟',urgency:'high',tags:['infectieux','moustique','fièvre'],
+   desc:'Maladie parasitaire transmise par les moustiques anophèles. Très fréquente en Afrique subsaharienne.',
+   symptoms:['Fièvre élevée et frissons','Sueurs nocturnes','Douleurs musculaires','Maux de tête','Fatigue intense','Nausées et vomissements'],
+   treatment:['Test de dépistage rapide (TDR) en urgence','Antipaludéens selon prescription (artémisinine)','Paracétamol pour la fièvre','Repos et hydratation'],
+   prevention:['Moustiquaire imprégnée insecticide','Répulsifs anti-moustiques','Drainage des eaux stagnantes','Chimioprophylaxie en zone endémique']},
+  {id:'tuberculose',name:'Tuberculose (TB)',emoji:'🫁',urgency:'high',tags:['infectieux','pulmonaire','bactérie'],
+   desc:'Infection bactérienne contagieuse affectant principalement les poumons. Cause majeure de mortalité en Afrique.',
+   symptoms:['Toux persistante > 3 semaines','Crachats avec sang','Fièvre légère le soir','Sueurs nocturnes','Perte de poids','Fatigue chronique'],
+   treatment:['Traitement antibiotique sur 6 mois minimum','Association de 4 médicaments (RHEZ)','Suivi médical obligatoire','Isolement temporaire'],
+   prevention:['Vaccination BCG','Ventilation des espaces','Détection précoce','Traitement complet des cas']},
+  {id:'cholera',name:'Choléra',emoji:'💧',urgency:'high',tags:['infectieux','eau','diarrhée'],
+   desc:'Infection intestinale aiguë causée par la bactérie Vibrio cholerae, transmise par l\'eau contaminée.',
+   symptoms:['Diarrhée aqueuse abondante soudaine','Vomissements','Déshydratation rapide','Crampes musculaires','Soif intense'],
+   treatment:['Réhydratation orale intensive (SRO)','Perfusion IV en cas sévère','Antibiotiques (doxycycline)','Hospitalisation urgente'],
+   prevention:['Eau potable traitée','Lavage des mains au savon','Aliments bien cuits','Vaccination anticholérique']},
+  {id:'ebola',name:'Maladie à Virus Ebola',emoji:'⚠️',urgency:'high',tags:['viral','hémorragique','contagieux'],
+   desc:'Maladie virale grave et souvent mortelle. Épidémies en Afrique centrale et de l\'Ouest.',
+   symptoms:['Fièvre soudaine','Fatigue intense','Douleurs musculaires','Maux de tête','Vomissements et diarrhée','Hémorragies internes et externes'],
+   treatment:['Isolement immédiat obligatoire','Soins intensifs de soutien','Traitements expérimentaux disponibles','Équipe médicale spécialisée'],
+   prevention:['Éviter contact avec malades','Équipement de protection','Vaccination (vaccin approuvé)','Inhumation sécurisée']},
+  {id:'sida',name:'VIH / SIDA',emoji:'🔴',urgency:'high',tags:['viral','immunité','chronique'],
+   desc:'Le VIH affaiblit progressivement le système immunitaire. L\'Afrique subsaharienne concentre 70% des cas mondiaux.',
+   symptoms:['Infections répétées (pneumonies, candidoses)','Perte de poids inexpliquée','Fièvre prolongée','Ganglions enflés','Fatigue chronique','Diarrhées persistantes'],
+   treatment:['Traitement antirétroviral (ARV) à vie','Charge virale indétectable possible','Suivi médical régulier','Gestion des infections opportunistes'],
+   prevention:['Préservatif (protection 98%)','Dépistage régulier','PREP (prophylaxie pré-exposition)','Pas de partage de seringues']},
+  {id:'diabete',name:'Diabète',emoji:'🍬',urgency:'med',tags:['métabolique','chronique','glycémie'],
+   desc:'Maladie chronique caractérisée par un excès de sucre dans le sang. En forte progression en Afrique.',
+   symptoms:['Soif excessive (polydipsie)','Urines fréquentes','Fatigue','Vision trouble','Plaies qui cicatrisent mal','Perte de poids inexpliquée'],
+   treatment:['Insuline (type 1)','Antidiabétiques oraux (type 2)','Régime alimentaire adapté','Activité physique régulière','Surveillance glycémique'],
+   prevention:['Alimentation équilibrée (peu de sucre raffiné)','Activité physique 30min/jour','Contrôle du poids','Dépistage si antécédents familiaux']},
+  {id:'hypertension',name:'Hypertension Artérielle',emoji:'💓',urgency:'med',tags:['cardiovasculaire','chronique','tension'],
+   desc:'Pression artérielle élevée de façon chronique. Première cause de maladies cardiovasculaires en Afrique.',
+   symptoms:['Souvent asymptomatique','Maux de tête (nuque)','Vertiges','Saignements de nez','Bourdonnements d\'oreille','Essoufflement à l\'effort'],
+   treatment:['Médicaments antihypertenseurs','Régime pauvre en sel','Activité physique','Réduction du stress','Arrêt du tabac'],
+   prevention:['Mesure régulière de la tension','Alimentation peu salée','Sport régulier','Limiter l\'alcool','Gestion du stress']},
+  {id:'meningite',name:'Méningite',emoji:'🧠',urgency:'high',tags:['infectieux','neurologique','urgence'],
+   desc:'Inflammation des méninges (membranes entourant le cerveau). Urgence médicale absolue.',
+   symptoms:['Fièvre élevée soudaine','Raideur de la nuque','Maux de tête intenses','Photophobie','Vomissements','Purpura (taches rouges)'],
+   treatment:['Hospitalisation d\'urgence immédiate','Antibiotiques IV en urgence','Corticoïdes','Soins intensifs'],
+   prevention:['Vaccination méningococcique','Vaccination contre Hib','Éviter contact étroit avec malades']},
+  {id:'typhus',name:'Fièvre Typhoïde',emoji:'🌡️',urgency:'high',tags:['infectieux','eau','bactérie'],
+   desc:'Infection bactérienne causée par Salmonella typhi, transmise par eau et aliments contaminés.',
+   symptoms:['Fièvre progressive','Maux de tête','Douleurs abdominales','Diarrhée ou constipation','Éruption cutanée rosée','Confusion mentale'],
+   treatment:['Antibiotiques (ceftriaxone, azithromycine)','Réhydratation','Hospitalisation si sévère'],
+   prevention:['Eau potable traitée','Aliments bien cuits','Lavage des mains','Vaccination anti-typhoïde']},
+  {id:'hepatite',name:'Hépatites Virales (A/B/C)',emoji:'🫀',urgency:'med',tags:['viral','foie','chronique'],
+   desc:'Infections du foie par des virus. L\'hépatite B est hyperendémique en Afrique subsaharienne.',
+   symptoms:['Jaunisse (yeux et peau jaunes)','Fatigue','Douleur sous les côtes droites','Urines foncées','Nausées','Perte d\'appétit'],
+   treatment:['Hépatite A : guérison spontanée, repos','Hépatite B : antirétroviraux (ténofovir)','Hépatite C : traitements curatifs disponibles'],
+   prevention:['Vaccination hépatite A et B','Pas de partage d\'aiguilles','Préservatif','Eau potable (hépatite A)']},
+  {id:'dengue',name:'Dengue',emoji:'🦟',urgency:'med',tags:['viral','moustique','fièvre'],
+   desc:'Maladie virale transmise par les moustiques Aedes. En expansion en Afrique.',
+   symptoms:['Fièvre soudaine et élevée','Douleurs articulaires et musculaires intenses','Maux de tête rétro-orbitaires','Éruption cutanée','Nausées','Saignements légers'],
+   treatment:['Paracétamol (jamais aspirine)','Repos et hydratation','Pas de traitement antiviral spécifique','Hospitalisation si dengue sévère'],
+   prevention:['Éliminer les gîtes à moustiques','Répulsifs','Moustiquaires','Vêtements couvrants']},
+  {id:'cancer_col',name:'Cancer du Col de l\'Utérus',emoji:'🎗️',urgency:'high',tags:['cancer','féminin','dépistage'],
+   desc:'Cancer très fréquent en Afrique. Causé principalement par le papillomavirus humain (HPV).',
+   symptoms:['Saignements vaginaux anormaux','Pertes vaginales inhabituelles','Douleurs pelviennes','Douleurs pendant les rapports'],
+   treatment:['Chirurgie (hystérectomie)','Radiothérapie','Chimiothérapie','Curiethérapie'],
+   prevention:['Vaccination HPV (jeunes filles 9-14 ans)','Dépistage régulier (frottis)','Limiter les partenaires sexuels','Préservatif']},
+  {id:'drepano',name:'Drépanocytose',emoji:'🩸',urgency:'med',tags:['génétique','sang','chronique'],
+   desc:'Maladie génétique du sang très fréquente en Afrique. Affecte l\'hémoglobine des globules rouges.',
+   symptoms:['Crises douloureuses (os, abdomen)','Anémie chronique','Fatigue','Jaunisse','Infections fréquentes','Retard de croissance chez l\'enfant'],
+   treatment:['Hydroxyurée','Transfusions sanguines','Greffe de moelle (curatif)','Gestion des crises douloureuses','Acide folique'],
+   prevention:['Dépistage génétique avant grossesse','Conseil génétique','Suivi médical dès la naissance']},
+  {id:'paludisme_cerebral',name:'Paludisme Cérébral',emoji:'🧠',urgency:'high',tags:['infectieux','neurologique','urgence'],
+   desc:'Forme grave du paludisme affectant le cerveau. Potentiellement mortelle, surtout chez les enfants.',
+   symptoms:['Convulsions','Coma','Fièvre très élevée','Confusion mentale','Rigidité','Troubles de la conscience'],
+   treatment:['Hospitalisation d\'urgence','Artéméther IV ou IM en urgence','Traitement antipaludéen intensif','Soins intensifs pédiatriques'],
+   prevention:['Même que paludisme classique','Traitement préventif chez femmes enceintes','Dépistage et traitement rapides']},
+  {id:'malnutrition',name:'Malnutrition',emoji:'🍽️',urgency:'med',tags:['nutritionnel','enfant','chronique'],
+   desc:'Insuffisance nutritionnelle grave. Cause majeure de mortalité infantile en Afrique.',
+   symptoms:['Perte de poids sévère','Œdèmes (kwashiorkor)','Retard de croissance','Fatigue extrême','Cheveux fragiles','Système immunitaire affaibli'],
+   treatment:['Alimentation thérapeutique prête à l\'emploi (ATPE)','Réhydratation','Compléments vitaminiques','Suivi nutritionnel'],
+   prevention:['Allaitement maternel exclusif 6 mois','Alimentation diversifiée','Compléments en micronutriments','Programme alimentaire familial']},
+  {id:'cholesterol',name:'Hypercholestérolémie',emoji:'🫀',urgency:'low',tags:['cardiovasculaire','chronique','lipides'],
+   desc:'Excès de cholestérol dans le sang, facteur de risque majeur de maladies cardiaques.',
+   symptoms:['Souvent asymptomatique','Dépôts graisseux (xanthomes)','Douleurs thoraciques si avancé'],
+   treatment:['Statines (médicaments)','Régime alimentaire pauvre en graisses saturées','Activité physique','Arrêt du tabac'],
+   prevention:['Alimentation équilibrée','Sport régulier','Dépistage sanguin annuel si > 40 ans']},
+  {id:'paludisme_grave',name:'Anémie Palustre',emoji:'🩸',urgency:'high',tags:['infectieux','sang','enfant'],
+   desc:'Anémie sévère causée par le paludisme répété. Très fréquente chez les enfants africains.',
+   symptoms:['Pâleur extrême','Fatigue intense','Essoufflement','Tachycardie','Ictère (jaunisse)'],
+   treatment:['Transfusion sanguine d\'urgence','Antipaludéens','Fer et folates après traitement'],
+   prevention:['Prévention du paludisme','Moustiquaires','Traitement précoce des accès palustres']},
+  {id:'verminose',name:'Parasitoses Intestinales',emoji:'🪱',urgency:'low',tags:['parasitaire','intestin','enfant'],
+   desc:'Infestations par des vers intestinaux (ascaris, ankylostomes, oxyures). Très communes en Afrique.',
+   symptoms:['Douleurs abdominales','Diarrhée','Perte de poids','Démangeaisons anales','Anémie','Retard de croissance'],
+   treatment:['Antiparasitaires (albendazole, mébendazole)','Traitement de masse en zone endémique'],
+   prevention:['Eau potable','Lavage des mains','Chaussures pour éviter ankylostomes','Cuisson des aliments']},
+  {id:'conjonctivite',name:'Conjonctivite',emoji:'👁️',urgency:'low',tags:['oculaire','infectieux','courant'],
+   desc:'Inflammation de la conjonctive de l\'œil. Très fréquente, souvent bénigne mais contagieuse.',
+   symptoms:['Rougeur oculaire','Larmoiement','Sécrétions (yeux collés)','Démangeaisons','Photophobie légère'],
+   treatment:['Collyres antibiotiques (si bactérienne)','Antihistaminiques (si allergique)','Nettoyage régulier','Éviter de frotter les yeux'],
+   prevention:['Lavage des mains','Ne pas partager serviettes','Éviter contact avec personnes infectées']},
+  {id:'trachome',name:'Trachome',emoji:'👁️',urgency:'med',tags:['oculaire','infectieux','cécité'],
+   desc:'Infection oculaire bactérienne. Première cause de cécité évitable dans le monde, surtout en Afrique.',
+   symptoms:['Irritation et rougeur oculaire','Sécrétions oculaires','Gonflement des paupières','Photophobie','Trichiasis (cils tournés vers l\'œil)'],
+   treatment:['Antibiotiques (azithromycine)','Chirurgie si trichiasis','Traitement de masse en zone endémique'],
+   prevention:['Hygiène visage et mains','Eau propre','Lutte contre les mouches','WASH (eau, assainissement)']},
+];
+
+// ══════════════════════════════════════════
+// EXPERTS & PAYS AFRICAINS EN MÉDECINE
+// ══════════════════════════════════════════
+const COUNTRY_RANKS = [
+  {code:'EG',flag:'🇪🇬',name:'Égypte',rank:1,desc:'Leader médical africain. Centres d\'excellence en cardiologie, oncologie et neurochirurgie. L\'Université du Caire forme les meilleurs médecins du continent.'},
+  {code:'ZA',flag:'🇿🇦',name:'Afrique du Sud',rank:2,desc:'Infrastructure médicale la plus avancée d\'Afrique subsaharienne. Première transplantation cardiaque mondiale (1967 Dr. Barnard). Excellents hôpitaux à Johannesburg et Cape Town.'},
+  {code:'MA',flag:'🇲🇦',name:'Maroc',rank:3,desc:'Système de santé en forte croissance. CHU Hassan II de Fès et CHU Ibn Sina de Rabat reconnus internationalement. Fort investissement en télémédecine.'},
+  {code:'TN',flag:'🇹🇳',name:'Tunisie',rank:4,desc:'Destination de tourisme médical reconnue. Excellents CHU à Tunis. Formation médicale de haute qualité. Spécialités: cardiologie, ophtalmologie, chirurgie.'},
+  {code:'NG',flag:'🇳🇬',name:'Nigeria',rank:5,desc:'Plus grand marché médical d\'Afrique subsaharienne. Centre médical Lagos et UCH Ibadan de renommée internationale. Forte croissance du secteur privé.'},
+  {code:'KE',flag:'🇰🇪',name:'Kenya',rank:6,desc:'Hub médical de l\'Afrique de l\'Est. Nairobi Hospital et Aga Khan University Hospital aux standards internationaux. Fort en cardiologie et oncologie.'},
+  {code:'ET',flag:'🇪🇹',name:'Éthiopie',rank:7,desc:'En forte progression. Black Lion Hospital d\'Addis-Abeba reconnu régionalement. Investissements massifs en santé publique et formation médicale.'},
+  {code:'SN',flag:'🇸🇳',name:'Sénégal',rank:8,desc:'Meilleur système de santé d\'Afrique de l\'Ouest francophone. CHU de Dakar et CHNU de Fann reconnus. Excellente formation médicale à l\'UCAD.'},
+  {code:'CI',flag:'🇨🇮',name:'Côte d\'Ivoire',rank:9,desc:'CHU de Cocody et de Treichville de référence régionale. Investissements croissants en infrastructure de santé. Fort partenariat avec institutions françaises.'},
+  {code:'GH',flag:'🇬🇭',name:'Ghana',rank:10,desc:'Système de santé stable et structuré. Korle Bu Teaching Hospital réputé en Afrique de l\'Ouest. Fort en chirurgie générale et pédiatrie.'},
+];
+
+const EXPERTS = [
+  // ÉGYPTE
+  {country:'EG',flag:'🇪🇬',name:'Dr. Magdy Yacoub',title:'Professeur',spec:'Chirurgie cardiaque',city:'Le Caire',tags:['transplantation','cardiologie','pionnier'],
+   bio:'Chirurgien cardiaque de renommée mondiale. Fondateur du Magdy Yacoub Foundation pour les maladies cardiaques congénitales en Afrique.'},
+  {country:'EG',flag:'🇪🇬',name:'Dr. Ahmed Shafik',title:'Professeur',spec:'Neurologie & chirurgie',city:'Le Caire',tags:['neurologie','anatomie','recherche'],
+   bio:'Professeur émérite de l\'Université du Caire. Auteur de plus de 1000 publications scientifiques.'},
+  {country:'EG',flag:'🇨🇬',name:'Dr. Mona Mina',title:'Professeure',spec:'Infectiologie pédiatrique',city:'Le Caire',tags:['pédiatrie','infectiologie','VIH'],
+   bio:'Ancienne présidente de la Société égyptienne de pédiatrie. Experte reconnue en maladies infectieuses de l\'enfant.'},
+
+  // AFRIQUE DU SUD
+  {country:'ZA',flag:'🇿🇦',name:'Dr. Christiaan Barnard',title:'Professeur (†)',spec:'Chirurgie cardiaque',city:'Cape Town',tags:['transplantation','pionnier','historique'],
+   bio:'Légende mondiale. A réalisé la 1ère transplantation cardiaque humaine au monde en 1967 à l\'Hôpital Groote Schuur de Cape Town.'},
+  {country:'ZA',flag:'🇿🇦',name:'Dr. Salim Abdool Karim',title:'Professeur',spec:'Épidémiologie & VIH',city:'Durban',tags:['VIH','recherche','santé publique'],
+   bio:'Directeur du CAPRISA. Expert mondial du VIH/SIDA. Conseiller scientifique de l\'OMS sur les maladies infectieuses.'},
+  {country:'ZA',flag:'🇿🇦',name:'Dr. Quarraisha Abdool Karim',title:'Professeure',spec:'VIH/SIDA & santé féminine',city:'Durban',tags:['VIH','femmes','recherche'],
+   bio:'Professeure à l\'Université Columbia et UKZN. Récipiendaire de l\'Ordre national d\'Émeraude d\'Afrique du Sud.'},
+
+  // NIGERIA
+  {country:'NG',flag:'🇳🇬',name:'Dr. Ola Orekunrin',title:'Dr.',spec:'Médecine d\'urgence',city:'Lagos',tags:['urgences','hélicoptère','innovation'],
+   bio:'Fondatrice de Flying Doctors Nigeria, premier service d\'évacuation médicale aérienne d\'Afrique de l\'Ouest.'},
+  {country:'NG',flag:'🇳🇬',name:'Dr. Bennet Omalu',title:'Professeur',spec:'Neuropathologie',city:'Lagos / USA',tags:['neurologie','découverte','CTE'],
+   bio:'A découvert l\'encéphalopathie traumatique chronique (CTE). Son travail a révolutionné la compréhension des traumatismes cérébraux.'},
+  {country:'NG',flag:'🇳🇬',name:'Dr. Ngozi Okonjo-Iweala',title:'Professeure',spec:'Santé publique & politique',city:'Abuja',tags:['santé publique','gavi','vaccins'],
+   bio:'Présidente du conseil de Gavi, l\'Alliance du Vaccin. Ancienne Directrice générale de l\'OMC.'},
+
+  // MAROC
+  {country:'MA',flag:'🇲🇦',name:'Dr. Abderrahmane Hadef',title:'Professeur',spec:'Oncologie',city:'Casablanca',tags:['cancer','oncologie','formation'],
+   bio:'Directeur de l\'Institut National d\'Oncologie de Rabat. Pionnier du dépistage du cancer au Maroc et en Afrique du Nord.'},
+  {country:'MA',flag:'🇲🇦',name:'Dr. Mouncef Rabhi',title:'Professeur',spec:'Cardiologie',city:'Rabat',tags:['cardiologie','urgences','recherche'],
+   bio:'Chef de service de cardiologie au CHU Ibn Sina de Rabat. Expert reconnu en pathologies cardiaques et médecine d\'urgence.'},
+
+  // TUNISIE
+  {country:'TN',flag:'🇹🇳',name:'Dr. Habib Boulares',title:'Professeur',spec:'Chirurgie cardiovasculaire',city:'Tunis',tags:['coeur','chirurgie','transplantation'],
+   bio:'Directeur du service de chirurgie cardiovasculaire à l\'Hôpital La Rabta. Référence en chirurgie cardiaque en Afrique du Nord.'},
+  {country:'TN',flag:'🇹🇳',name:'Dr. Rim Baccar',title:'Professeure',spec:'Hématologie & oncologie',city:'Tunis',tags:['sang','cancer','greffe'],
+   bio:'Chef du service d\'hématologie à l\'hôpital Aziza Othmana. Experte en greffes de moelle osseuse.'},
+
+  // KENYA
+  {country:'KE',flag:'🇰🇪',name:'Dr. Miriam Were',title:'Professeure',spec:'Santé publique & VIH',city:'Nairobi',tags:['santé publique','VIH','communautaire'],
+   bio:'Pionnière de la santé communautaire au Kenya. Lauréate du Prix de la Fondation Gates pour son travail sur le VIH/SIDA.'},
+  {country:'KE',flag:'🇰🇪',name:'Dr. Fabian Essah',title:'Professeur',spec:'Endocrinologie',city:'Nairobi',tags:['diabète','hormones','nutrition'],
+   bio:'Spécialiste en diabète et maladies endocrines. Directeur médical de l\'Aga Khan University Hospital de Nairobi.'},
+
+  // SÉNÉGAL
+  {country:'SN',flag:'🇸🇳',name:'Dr. Souleymane Mboup',title:'Professeur',spec:'Virologie & VIH',city:'Dakar',tags:['VIH','virus','recherche'],
+   bio:'Codécouvreur du VIH-2. Professeur émérite de l\'UCAD. Directeur du IRESSEF à Dakar. Figure mondiale de la virologie africaine.'},
+  {country:'SN',flag:'🇸🇳',name:'Dr. Aminata Touré',title:'Dr.',spec:'Santé maternelle',city:'Dakar',tags:['maternité','femmes','politiques'],
+   bio:'Ancienne Première ministre du Sénégal. Experte en santé maternelle et droits reproductifs en Afrique de l\'Ouest.'},
+
+  // CÔTE D'IVOIRE
+  {country:'CI',flag:'🇨🇮',name:'Dr. Aka Brédou Méa',title:'Professeur',spec:'Neurologie',city:'Abidjan',tags:['neurologie','AVC','formation'],
+   bio:'Chef du service de neurologie du CHU de Cocody. Pionnier du traitement des AVC en Afrique de l\'Ouest francophone.'},
+  {country:'CI',flag:'🇨🇮',name:'Dr. Djibril Sylla',title:'Professeur',spec:'Pédiatrie & malnutrition',city:'Abidjan',tags:['enfants','nutrition','santé publique'],
+   bio:'Professeur à l\'UFR des Sciences Médicales d\'Abidjan. Expert reconnu en nutrition pédiatrique et santé de l\'enfant.'},
+
+  // ÉTHIOPIE
+  {country:'ET',flag:'🇪🇹',name:'Dr. Tedros Adhanom Ghebreyesus',title:'Dr.',spec:'Santé publique mondiale',city:'Addis-Abeba / Genève',tags:['OMS','santé mondiale','leadership'],
+   bio:'Directeur général de l\'Organisation Mondiale de la Santé depuis 2017. Ancien Ministre de la Santé d\'Éthiopie. Réformateur majeur du système de santé africain.'},
+  {country:'ET',flag:'🇪🇹',name:'Dr. Yewondwossen Tadesse',title:'Professeur',spec:'Médecine interne',city:'Addis-Abeba',tags:['médecine interne','formation','hôpital'],
+   bio:'Chef du département de médecine interne au Black Lion Hospital d\'Addis-Abeba. Référence médicale pour l\'Afrique de l\'Est.'},
+];
+
+// ══════════════════════════════════════════
+// EMERGENCY NUMBERS
+// ══════════════════════════════════════════
+const EMERG={CI:{name:'Côte d\'Ivoire',nums:[{l:'SAMU',n:'185'},{l:'Police',n:'111'},{l:'Pompiers',n:'180'},{l:'CHU Cocody',n:'+225 27 22 44 49 00'}]},SN:{name:'Sénégal',nums:[{l:'SAMU',n:'15'},{l:'Police',n:'17'},{l:'Pompiers',n:'18'},{l:'CHU Fann',n:'+221 33 869 18 18'}]},CM:{name:'Cameroun',nums:[{l:'SAMU',n:'119'},{l:'Police',n:'117'},{l:'Pompiers',n:'118'},{l:'CHU Yaoundé',n:'+237 222 22 40 88'}]},ML:{name:'Mali',nums:[{l:'SAMU',n:'15'},{l:'Police',n:'17'},{l:'Pompiers',n:'18'},{l:'CHU Gabriel Touré',n:'+223 20 22 27 02'}]},BF:{name:'Burkina Faso',nums:[{l:'SAMU',n:'112'},{l:'Police',n:'17'},{l:'Pompiers',n:'18'},{l:'CHU Yalgado',n:'+226 25 30 66 44'}]},GN:{name:'Guinée',nums:[{l:'SAMU',n:'442'},{l:'Police',n:'117'},{l:'Pompiers',n:'18'},{l:'CHU Conakry',n:'+224 622 20 00 00'}]},CD:{name:'Congo (RDC)',nums:[{l:'Urgences',n:'112'},{l:'Police',n:'112'},{l:'CHU Kinshasa',n:'+243 81 555 81 44'}]},CG:{name:'Congo (Brazzaville)',nums:[{l:'SAMU',n:'15'},{l:'Police',n:'117'},{l:'Pompiers',n:'118'}]},MG:{name:'Madagascar',nums:[{l:'SAMU',n:'15'},{l:'Police',n:'17'},{l:'HJRA Antananarivo',n:'+261 20 22 357 35'}]},TZ:{name:'Tanzanie',nums:[{l:'Emergency',n:'112'},{l:'Ambulance',n:'114'},{l:'Muhimbili Hosp.',n:'+255 22 215 0610'}]},KE:{name:'Kenya',nums:[{l:'Emergency',n:'999'},{l:'Ambulance',n:'1199'},{l:'Kenyatta Hosp.',n:'+254 20 272 6300'}]},GH:{name:'Ghana',nums:[{l:'Emergency',n:'999'},{l:'Ambulance',n:'193'},{l:'Korle Bu Hosp.',n:'+233 30 268 5401'}]},NG:{name:'Nigeria',nums:[{l:'Emergency',n:'112'},{l:'Ambulance',n:'199'},{l:'Lagos LASUTH',n:'+234 1 773 4653'}]},MA:{name:'Maroc',nums:[{l:'SAMU',n:'150'},{l:'Police',n:'190'},{l:'Pompiers',n:'150'},{l:'CHU Ibn Sina',n:'+212 5 37 67 28 71'}]},TN:{name:'Tunisie',nums:[{l:'SAMU',n:'190'},{l:'Police',n:'197'},{l:'CHU La Rabta',n:'+216 71 578 822'}]},DZ:{name:'Algérie',nums:[{l:'SAMU',n:'15'},{l:'Police',n:'17'},{l:'Pompiers',n:'14'}]},EG:{name:'Égypte',nums:[{l:'Urgences',n:'123'},{l:'Police',n:'122'},{l:'SAMU',n:'123'},{l:'CHU Kasr El Aini',n:'+20 2 2365 2040'}]},ZA:{name:'Afrique du Sud',nums:[{l:'Emergency',n:'10111'},{l:'Ambulance',n:'10177'},{l:'Groote Schuur',n:'+27 21 404 9111'}]},ET:{name:'Éthiopie',nums:[{l:'Urgences',n:'911'},{l:'Police',n:'991'},{l:'Black Lion Hosp.',n:'+251 11 126 2800'}]}};
+
+// ══════════════════════════════════════════
+// DIAGNOSIS DATA
+// ══════════════════════════════════════════
+const DIAG={malaria:{fr:{n:'⚠️ Risque de Paludisme',u:'high',ul:'URGENT — Consultez dans les 24h',tips:['Test de dépistage rapide en urgence','Paracétamol pour la fièvre','Beaucoup d\'eau','Antipaludéens sur prescription','Moustiquaire imprégnée']},en:{n:'⚠️ Malaria Risk',u:'high',ul:'URGENT — See a doctor within 24h',tips:['Rapid screening test urgently','Paracetamol for fever','Drink plenty of water','Anti-malarials on prescription','Sleep under treated net']}},respiratory:{fr:{n:'😮‍💨 Infection Respiratoire',u:'med',ul:'Consultez un médecin bientôt',tips:['Repos et éviter l\'air froid','Liquides chauds','Vapeur inhalée','Si > 7 jours, exclure la tuberculose']},en:{n:'😮‍💨 Respiratory Infection',u:'med',ul:'See a doctor soon',tips:['Rest and avoid cold air','Warm liquids','Inhale steam','If > 7 days, rule out tuberculosis']}},skin:{fr:{n:'🔴 Maladie de Peau',u:'med',ul:'Consultation recommandée',tips:['Ne pas gratter','Peau propre et sèche','Éviter produits irritants','Montrer à un professionnel']},en:{n:'🔴 Skin Condition',u:'med',ul:'Consultation recommended',tips:['Don\'t scratch','Keep clean and dry','Avoid irritants','Show to professional']}},malnutrition:{fr:{n:'🍽️ Possible Malnutrition',u:'med',ul:'Consultez dans les prochains jours',tips:['Légumes verts et légumineuses','Consultation nutritionniste','Éviter longues périodes sans manger','Enfants : évaluation urgente']},en:{n:'🍽️ Possible Malnutrition',u:'med',ul:'Consult within coming days',tips:['Green vegetables and legumes','Nutritionist consultation','Avoid long periods without eating','Children: urgent evaluation']}},gastro:{fr:{n:'🤢 Infection Digestive',u:'med',ul:'Consultez si pas d\'amélioration en 48h',tips:['Solutions de réhydratation orale','Riz, banane, pain grillé','Éviter gras et épicé','Sang dans selles = urgence']},en:{n:'🤢 Digestive Infection',u:'med',ul:'Consult if no improvement in 48h',tips:['Oral rehydration solutions','Rice, banana, toast','Avoid fatty/spicy foods','Blood in stool = emergency']}},headache:{fr:{n:'🤕 Maux de Tête',u:'low',ul:'Surveillance recommandée',tips:['Repos dans pièce calme et sombre','Bonne hydratation','Paracétamol si douleur forte','Maux de tête + vomissements = urgence']},en:{n:'🤕 Headache',u:'low',ul:'Monitoring recommended',tips:['Rest in quiet dark room','Stay hydrated','Paracetamol if severe','Headache + vomiting = emergency']}},general:{fr:{n:'ℹ️ Évaluation Générale',u:'low',ul:'Surveillance recommandée',tips:['Repos suffisant','Hydratation (2L/jour)','Alimentation équilibrée','Si aggravation, consultez']},en:{n:'ℹ️ General Assessment',u:'low',ul:'Monitoring recommended',tips:['Get enough rest','Hydration (2L/day)','Balanced diet','If worsening, consult']}}};
+
+// ══════════════════════════════════════════
+// APP STATE
+// ══════════════════════════════════════════
+let L='fr';
+const S={gender:'',main:'',dur:'',extras:[]};
+let leafMap=null;
+let chatHistory=[];
+let currentExpertFilter='all';
+
+// ══════════════════════════════════════════
+// LANGUAGE
+// ══════════════════════════════════════════
+function setL(l,btn){
+  L=l;
+  document.querySelectorAll('.lb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+}
+function t(k){
+  const map={fr:{next:'Continuer →',back:'← Retour',edit:'← Modifier',analyze:'🔍 Analyser →',resfor:'Résultats pour',resh:'Votre analyse AfriHealth',ait:'🤖 Analyse IA',ail:'Analyse en cours…',aioff:'⚠️ IA non disponible. Consultez un professionnel.',mapt:'📍 Centres de santé proches',mapn:'Appuyez sur un marqueur.',wnow:'Que faire maintenant ?',wn1:'Montrez ces résultats à un médecin.',wn2:'Notez l\'évolution des symptômes.',wn3:'Détresse respiratoire = urgence absolue.',restart:'🔄 Nouveau diagnostic',sn:'Nom',sa:'ans',sm:'Symptôme',sd:'Durée',so:'Autres',snone:'Aucun',gm:'Homme',gf:'Femme',gc:'Enfant',sy1:'Fièvre',sy2:'Toux',sy3:'Peau',sy4:'Ventre',sy5:'Tête',sy6:'Fatigue',d1:'< 24h',d2:'2-3 jours',d3:'4-7 jours',d4:'+1 semaine',a1:'Frissons',a2:'Vomissements',a3:'Diarrhée',a4:'Douleurs',a5:'Sueurs nocturnes',a6:'Perte d\'appétit',histempty:'Aucune consultation sauvegardée.'},
+   en:{next:'Continue →',back:'← Back',edit:'← Edit',analyze:'🔍 Analyze →',resfor:'Results for',resh:'Your AfriHealth Analysis',ait:'🤖 AI Analysis',ail:'Analyzing…',aioff:'⚠️ AI unavailable. Consult a professional.',mapt:'📍 Nearby Health Centers',mapn:'Tap a marker.',wnow:'What to do now?',wn1:'Show these results to a doctor.',wn2:'Track symptom progression.',wn3:'Breathing problems = absolute emergency.',restart:'🔄 New Diagnosis',sn:'Name',sa:'y/o',sm:'Symptom',sd:'Duration',so:'Other',snone:'None',gm:'Male',gf:'Female',gc:'Child',sy1:'Fever',sy2:'Cough',sy3:'Skin',sy4:'Stomach',sy5:'Head',sy6:'Fatigue',d1:'< 24h',d2:'2-3 days',d3:'4-7 days',d4:'+1 week',a1:'Chills',a2:'Vomiting',a3:'Diarrhea',a4:'Pain',a5:'Night sweats',a6:'Loss of appetite',histempty:'No saved consultations.'}};
+  return (map[L]||map.fr)[k]||k;
+}
+
+// ══════════════════════════════════════════
+// TABS
+// ══════════════════════════════════════════
+function switchTab(id){
+  document.querySelectorAll('.pg').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.tab').forEach(tb=>tb.classList.remove('on'));
+  document.getElementById('pg-'+id).classList.add('show');
+  const tab=document.getElementById('tab-'+id);
+  if(tab)tab.classList.add('on');
+  window.scrollTo(0,0);
+  if(id==='form')goS(1);
+  if(id==='history')renderHistory();
+  if(id==='experts')renderExperts('all');
+  if(id==='search')searchDiseases('');
+}
+
+// ══════════════════════════════════════════
+// FORM
+// ══════════════════════════════════════════
+function goS(n){
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('show'));
+  document.getElementById('s'+n).classList.add('show');
+  document.getElementById('prog').style.width=(n*20)+'%';
+  if(n===5)buildSummary();
+}
+function sel(group,val,btn){
+  const p=btn.closest('.grid2,.grid3');
+  if(p)p.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  S[group]=val;
+}
+function tog(val,btn){
+  btn.classList.toggle('on');
+  const i=S.extras.indexOf(val);
+  if(i>=0)S.extras.splice(i,1);else S.extras.push(val);
+}
+function buildSummary(){
+  const name=document.getElementById('f-name').value.trim()||'—';
+  const age=document.getElementById('f-age').value||'?';
+  const gmap={m:t('gm'),f:t('gf'),c:t('gc')};
+  const smap={fievre:t('sy1'),toux:t('sy2'),peau:t('sy3'),ventre:t('sy4'),tete:t('sy5'),fatigue:t('sy6')};
+  const dmap={'1j':t('d1'),'3j':t('d2'),'1s':t('d3'),'2s':t('d4')};
+  const amap={frissons:t('a1'),vomit:t('a2'),diarrhee:t('a3'),douleurs:t('a4'),sueurs:t('a5'),appetit:t('a6')};
+  const extras=S.extras.map(e=>amap[e]||e).join(', ')||t('snone');
+  document.getElementById('summary').innerHTML=`<ul>
+    <li>👤 <strong>${t('sn')}:</strong> ${name}, ${age} ${t('sa')}, ${gmap[S.gender]||'—'}</li>
+    <li>🩺 <strong>${t('sm')}:</strong> ${smap[S.main]||'—'}</li>
+    <li>⏱️ <strong>${t('sd')}:</strong> ${dmap[S.dur]||'—'}</li>
+    <li>➕ <strong>${t('so')}:</strong> ${extras}</li>
+  </ul>`;
+}
+
+// ══════════════════════════════════════════
+// DIAGNOSE + RESULT
+// ══════════════════════════════════════════
+function getDiags(){
+  const has=v=>S.extras.includes(v);
+  const res=[];
+  if(S.main==='fievre'&&(has('frissons')||has('sueurs')||has('douleurs')))res.push('malaria');
+  if(S.main==='toux')res.push('respiratory');
+  if(S.main==='peau')res.push('skin');
+  if(S.main==='fatigue'||has('appetit'))res.push('malnutrition');
+  if(S.main==='ventre'||has('diarrhee')||has('vomit'))res.push('gastro');
+  if(S.main==='tete')res.push('headache');
+  if(res.length===0)res.push('general');
+  return res;
+}
+function getDiag(key){return(DIAG[key]||{})[L]||(DIAG[key]||{}).fr||{n:'?',u:'low',ul:'',tips:[]};}
+
+async function doResult(){
+  const name=document.getElementById('f-name').value.trim()||t('sn');
+  const keys=getDiags();
+  const uc={high:'u-h',med:'u-m',low:'u-l'};
+  // Save history
+  try{let h=JSON.parse(localStorage.getItem('ah_hist')||'[]');h.unshift({id:Date.now(),name,age:document.getElementById('f-age').value||'?',main:S.main,dur:S.dur,extras:[...S.extras],keys,lang:L,date:new Date().toLocaleDateString()});if(h.length>20)h=h.slice(0,20);localStorage.setItem('ah_hist',JSON.stringify(h));}catch(e){}
+  switchTab('result');
+  let html=`<div class="rhead"><div class="badge">${t('resfor')} ${name}</div><h2>${t('resh')}</h2></div>`;
+  keys.forEach(k=>{const d=getDiag(k);html+=`<div class="card"><h3>${d.n}</h3><div class="ub ${uc[d.u]||'u-l'}">${d.ul}</div><ul>${d.tips.map(tip=>`<li>${tip}</li>`).join('')}</ul></div>`;});
+  html+=`<div class="ai-card" id="ai-wrap"><h3>${t('ait')}</h3><div id="ai-load"><span class="spin"></span>${t('ail')}</div><div id="ai-out" class="ai-txt" style="display:none"></div></div>`;
+  html+=`<div class="map-card"><h3>${t('mapt')}</h3><div id="the-map"></div><p class="map-note">${t('mapn')}</p></div>`;
+  const shareText=`🏥 *AfriHealth*\n${t('resfor')} ${name}\n${keys.map(k=>getDiag(k).n).join(', ')}\n⚠️ Outil d'orientation uniquement.`;
+  html+=`<div class="share-row"><button class="share-btn wa-btn" onclick="shareWA('${encodeURIComponent(shareText)}')">📲 WhatsApp</button><button class="share-btn sms-btn" onclick="shareSMS('${encodeURIComponent(shareText)}')">💬 SMS</button></div>`;
+  html+=`<div class="card" style="border-color:rgba(240,196,106,.3)"><h3>📍 ${t('wnow')}</h3><ul><li>${t('wn1')}</li><li>${t('wn2')}</li><li>${t('wn3')}</li></ul></div>`;
+  html+=`<p class="disclaimer">⚠️ Outil d'orientation uniquement. Ne remplace pas un médecin.</p>`;
+  html+=`<button class="rbtn" onclick="doRestart()">${t('restart')}</button>`;
+  document.getElementById('result-inner').innerHTML=html;
+  setTimeout(initMap,150);
+  callDiagAI(name,keys);
+}
+
+function shareWA(txt){window.open('https://wa.me/?text='+txt,'_blank');}
+function shareSMS(txt){window.location.href='sms:?body='+txt;}
+
+// ══════════════════════════════════════════
+// MAP
+// ══════════════════════════════════════════
+function initMap(){
+  try{
+    if(!window.L){
+      const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+      s.onload=()=>{const l=document.createElement('link');l.rel='stylesheet';l.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(l);setTimeout(initMap,250);};
+      s.onerror=()=>{const m=document.getElementById('the-map');if(m)m.innerHTML='<p style="padding:1rem;color:#fff6;font-size:.78rem;text-align:center">📵 Carte disponible avec connexion</p>';};
+      document.head.appendChild(s);return;
+    }
+    if(leafMap){try{leafMap.remove();}catch(e){}leafMap=null;}
+    const defLat=5.3364,defLng=-4.0267;
+    leafMap=window.L.map('the-map',{zoomControl:true,attributionControl:false}).setView([defLat,defLng],12);
+    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(leafMap);
+    function addMarkers(lat,lng){
+      window.L.circleMarker([lat,lng],{radius:8,color:'#2d9b5a',fillColor:'#2d9b5a',fillOpacity:1,weight:3}).addTo(leafMap).bindPopup('📍 '+(L==='fr'?'Votre position':'Your location'));
+      [[-0.009,0.015],[0.012,0.008],[0.005,-0.018],[-0.014,-0.006],[0.018,-0.012]].forEach(([dy,dx],i)=>{window.L.marker([lat+dy,lng+dx]).addTo(leafMap).bindPopup(`🏥 <strong>Centre de Santé ${i+1}</strong>`);});
+      leafMap.setView([lat,lng],13);
+    }
+    if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>addMarkers(pos.coords.latitude,pos.coords.longitude),()=>addMarkers(defLat,defLng),{timeout:6000});}
+    else{addMarkers(defLat,defLng);}
+  }catch(e){const m=document.getElementById('the-map');if(m)m.innerHTML='<p style="padding:1rem;color:#fff6;font-size:.78rem;text-align:center">📵 Carte non disponible</p>';}
+}
+
+// ══════════════════════════════════════════
+// DIAGNOSIS AI
+// ══════════════════════════════════════════
+async function callDiagAI(name,keys){
+  const load=document.getElementById('ai-load');
+  const out=document.getElementById('ai-out');
+  if(!load||!out)return;
+  if(!navigator.onLine){load.style.display='none';out.style.display='block';out.textContent=t('aioff');return;}
+  const langName={fr:'français',en:'English',sw:'Swahili',ha:'Haoussa',wo:'Wolof',ln:'Lingala',dyu:'Dioula'}[L]||'français';
+  const smap={fievre:'fièvre',toux:'toux',peau:'peau',ventre:'ventre',tete:'tête',fatigue:'fatigue'};
+  const dmap={'1j':'< 24h','3j':'2-3 jours','1s':'4-7 jours','2s':'> 1 semaine'};
+  const prompt=`Tu es AfriHealth, assistant médical bienveillant pour l'Afrique. Patient: ${name}. Symptôme: ${smap[S.main]||S.main}. Durée: ${dmap[S.dur]||'?'}. Autres: ${S.extras.join(', ')||'aucun'}. Réponds UNIQUEMENT en ${langName}. 4-5 phrases de conseil pratique et chaleureux. Adapté à l'Afrique. Termine en rappelant de consulter un professionnel.`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:500,messages:[{role:'user',content:prompt}]})});
+    if(!res.ok)throw new Error();
+    const data=await res.json();
+    const txt=(data.content||[]).map(b=>b.text||'').join('').trim();
+    load.style.display='none';out.style.display='block';out.textContent=txt||t('aioff');
+  }catch(e){load.style.display='none';out.style.display='block';out.textContent=t('aioff');}
+}
+
+// ══════════════════════════════════════════
+// DISEASE SEARCH
+// ══════════════════════════════════════════
+function searchDiseases(query){
+  const q=query.toLowerCase().trim();
+  const el=document.getElementById('search-results');
+  if(!el)return;
+  const results=q?DISEASES.filter(d=>d.name.toLowerCase().includes(q)||d.desc.toLowerCase().includes(q)||d.tags.some(tag=>tag.toLowerCase().includes(q))):DISEASES;
+  if(results.length===0){el.innerHTML=`<div class="no-result"><p>😕 Aucune maladie trouvée pour "<strong>${query}</strong>"</p><p style="margin-top:.5rem;font-size:.8rem;color:var(--muted)">Essayez : paludisme, diabète, tuberculose, VIH…</p></div>`;return;}
+  el.innerHTML=results.map(d=>`<div class="disease-card" onclick="showDisease('${d.id}')">
+    <h4>${d.emoji} ${d.name}</h4>
+    <p>${d.desc}</p>
+    <div style="margin-top:.4rem">${d.tags.map(tag=>`<span class="dtag">${tag}</span>`).join('')}</div>
+  </div>`).join('');
+}
+
+function showDisease(id){
+  const d=DISEASES.find(x=>x.id===id);
+  if(!d)return;
+  const el=document.getElementById('search-results');
+  const uc={high:'u-h',med:'u-m',low:'u-l'};
+  el.innerHTML=`
+    <button onclick="searchDiseases('')" style="background:var(--card);border:1px solid var(--border);color:var(--text);padding:.5rem 1rem;border-radius:2rem;font-family:inherit;font-size:.82rem;cursor:pointer;margin-bottom:1rem">← Retour</button>
+    <div class="disease-detail">
+      <h3>${d.emoji} ${d.name}</h3>
+      <div class="ub ${uc[d.urgency]||'u-l'}">${d.urgency==='high'?'🔴 Urgence':d.urgency==='med'?'🟡 Modéré':'🟢 Faible risque'}</div>
+      <p style="font-size:.83rem;color:rgba(255,255,255,.75);line-height:1.6;margin-bottom:.8rem">${d.desc}</p>
+      <div style="margin-bottom:.4rem">${d.tags.map(tag=>`<span class="dtag">${tag}</span>`).join('')}</div>
+    </div>
+    <div class="card"><h3>🩺 Symptômes</h3><ul>${d.symptoms.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    <div class="card"><h3>💊 Traitement</h3><ul>${d.treatment.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    <div class="card"><h3>🛡️ Prévention</h3><ul>${d.prevention.map(s=>`<li>${s}</li>`).join('')}</ul></div>
+    <button onclick="goToChat('Dis-moi plus sur ${d.name}')" style="width:100%;background:rgba(36,113,163,.2);border:1px solid rgba(36,113,163,.35);color:#7fb3d3;padding:.75rem;border-radius:.7rem;font-family:inherit;font-size:.85rem;cursor:pointer;margin-top:.4rem">🤖 Poser une question IA sur cette maladie →</button>
+  `;
+}
+
+// ══════════════════════════════════════════
+// AI HEALTH CHAT
+// ══════════════════════════════════════════
+function goToChat(msg){
+  switchTab('chat');
+  setTimeout(()=>{
+    document.getElementById('chat-inp').value=msg;
+    sendChat();
+  },300);
+}
+
+function addMsg(role,text){
+  const el=document.getElementById('chat-msgs');
+  const div=document.createElement('div');
+  div.className='msg '+role;
+  div.textContent=text;
+  el.appendChild(div);
+  el.scrollTop=el.scrollHeight;
+  return div;
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chat-inp');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  addMsg('user',msg);
+  chatHistory.push({role:'user',content:msg});
+  const typingEl=addMsg('ai typing','⏳ …');
+
+  const langName={fr:'français',en:'English',sw:'Swahili',ha:'Haoussa',wo:'Wolof',ln:'Lingala',dyu:'Dioula'}[L]||'français';
+  const systemPrompt=`Tu es AfriHealth, un assistant médical bienveillant et expert pour l'Afrique. Tu réponds en ${langName}. Tu fournis des informations médicales claires, pratiques et adaptées au contexte africain. Tu peux parler de maladies, médicaments, nutrition, santé mentale, santé maternelle, prévention. Tu rappelles toujours de consulter un professionnel pour les cas sérieux. Tu es chaleureux, empathique et accessible.`;
+
+  if(!navigator.onLine){
+    typingEl.className='msg ai';
+    typingEl.textContent=t('aioff');
+    return;
+  }
+
+  try{
+    const messages=chatHistory.slice(-10);
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:700,system:systemPrompt,messages})});
+    if(!res.ok)throw new Error();
+    const data=await res.json();
+    const reply=(data.content||[]).map(b=>b.text||'').join('').trim();
+    typingEl.className='msg ai';
+    typingEl.textContent=reply;
+    chatHistory.push({role:'assistant',content:reply});
+    // Auto speak if voice was used
+    if(window._lastInputWasVoice){speakText(reply);window._lastInputWasVoice=false;}
+  }catch(e){
+    typingEl.className='msg ai';
+    typingEl.textContent=t('aioff');
+  }
+}
+
+// ══════════════════════════════════════════
+// VOICE — SPEECH RECOGNITION + SYNTHESIS
+// ══════════════════════════════════════════
+let recognition=null;
+
+function initRecognition(lang_code){
+  const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SpeechRec)return null;
+  const r=new SpeechRec();
+  r.lang=lang_code;
+  r.continuous=false;
+  r.interimResults=false;
+  return r;
+}
+
+function getLangCode(){
+  return {fr:'fr-FR',en:'en-US',sw:'sw-KE',ha:'ha-NG',wo:'wo-SN',ln:'fr-CD',dyu:'fr-CI'}[L]||'fr-FR';
+}
+
+function startVoiceSearch(){
+  const btn=document.getElementById('search-mic');
+  const status=document.getElementById('voice-status');
+  const r=initRecognition(getLangCode());
+  if(!r){alert('Reconnaissance vocale non disponible sur ce navigateur.');return;}
+  btn.classList.add('listening');
+  status.style.display='block';
+  status.textContent='🎙️ Parlez maintenant…';
+  r.start();
+  r.onresult=e=>{
+    const text=e.results[0][0].transcript;
+    document.getElementById('search-inp').value=text;
+    searchDiseases(text);
+    status.textContent='✅ "'+text+'"';
+    btn.classList.remove('listening');
+  };
+  r.onerror=()=>{btn.classList.remove('listening');status.textContent='❌ Erreur microphone';};
+  r.onend=()=>{btn.classList.remove('listening');};
+}
+
+function startChatVoice(){
+  const btn=document.getElementById('chat-mic');
+  const r=initRecognition(getLangCode());
+  if(!r){alert('Reconnaissance vocale non disponible sur ce navigateur.');return;}
+  btn.classList.add('listening');
+  r.start();
+  r.onresult=e=>{
+    const text=e.results[0][0].transcript;
+    document.getElementById('chat-inp').value=text;
+    window._lastInputWasVoice=true;
+    btn.classList.remove('listening');
+    sendChat();
+  };
+  r.onerror=()=>{btn.classList.remove('listening');};
+  r.onend=()=>{btn.classList.remove('listening');};
+}
+
+function speakText(text){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.lang=getLangCode();
+  utter.rate=0.95;
+  utter.pitch=1;
+  window.speechSynthesis.speak(utter);
+}
+
+// ══════════════════════════════════════════
+// EXPERTS
+// ══════════════════════════════════════════
+function filterExperts(code,btn){
+  currentExpertFilter=code;
+  document.querySelectorAll('.cfbtn').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  renderExperts(code);
+}
+
+function renderExperts(code){
+  const el=document.getElementById('experts-list');
+  if(!el)return;
+  let html='';
+  // Country rankings
+  html+=`<div class="country-section"><h3>🌍 Top pays africains en médecine</h3></div>`;
+  const countries=code==='all'?COUNTRY_RANKS:COUNTRY_RANKS.filter(c=>c.code===code);
+  countries.forEach(c=>{
+    html+=`<div class="country-rank"><h4>${c.flag} ${c.rank}. ${c.name}</h4><p>${c.desc}</p></div>`;
+  });
+  // Experts
+  html+=`<div class="country-section"><h3>👨‍⚕️ Experts & Médecins Reconnus</h3></div>`;
+  const experts=code==='all'?EXPERTS:EXPERTS.filter(e=>e.country===code);
+  if(experts.length===0){html+='<p style="color:var(--muted);font-size:.83rem;text-align:center;padding:1rem">Aucun expert listé pour ce pays.</p>';}
+  experts.forEach(e=>{
+    html+=`<div class="expert-card">
+      <div class="name">${e.flag} ${e.title} ${e.name}</div>
+      <div class="spec">🏥 ${e.spec}</div>
+      <div class="loc">📍 ${e.city}</div>
+      <p style="font-size:.78rem;color:rgba(255,255,255,.65);margin-top:.4rem;line-height:1.5">${e.bio}</p>
+      <div class="tags">${e.tags.map(tag=>`<span class="etag">${tag}</span>`).join('')}</div>
+    </div>`;
+  });
+  html+=`<p class="disclaimer">ℹ️ Ces informations sont publiques et à titre éducatif. Pour contacter ces experts, passez par leurs institutions officielles.</p>`;
+  el.innerHTML=html;
+}
+
+// ══════════════════════════════════════════
+// HISTORY
+// ══════════════════════════════════════════
+function renderHistory(){
+  const el=document.getElementById('hist-list');if(!el)return;
+  try{
+    const hist=JSON.parse(localStorage.getItem('ah_hist')||'[]');
+    if(hist.length===0){el.innerHTML=`<div class="hist-empty"><div class="ico">📋</div><p>${t('histempty')}</p></div>`;return;}
+    const smap={fievre:'🌡️',toux:'😮‍💨',peau:'🔴',ventre:'🤢',tete:'🤕',fatigue:'😴'};
+    el.innerHTML=hist.map(h=>{
+      const diagNames=h.keys.map(k=>{const d=(DIAG[k]||{})[h.lang]||(DIAG[k]||{}).fr||{};return d.n||k;}).join(', ');
+      return `<div class="hist-item">
+        <button class="del" onclick="delHistory(${h.id})">✕</button>
+        <h4>${smap[h.main]||'🩺'} ${h.name} · ${h.age} ${t('sa')}</h4>
+        <p>${h.date}</p>
+        <div style="margin-top:.4rem"><span class="hist-tag">${diagNames}</span></div>
+      </div>`;
+    }).join('');
+  }catch(e){el.innerHTML='';}
+}
+function delHistory(id){try{let h=JSON.parse(localStorage.getItem('ah_hist')||'[]');h=h.filter(x=>x.id!==id);localStorage.setItem('ah_hist',JSON.stringify(h));renderHistory();}catch(e){}}
+function clearHistory(){try{localStorage.removeItem('ah_hist');}catch(e){}renderHistory();}
+
+// ══════════════════════════════════════════
+// EMERGENCY
+// ══════════════════════════════════════════
+function showEmerg(code){
+  const el=document.getElementById('emerg-out');if(!el)return;
+  if(!code){el.innerHTML='';return;}
+  const c=EMERG[code];if(!c){el.innerHTML='';return;}
+  el.innerHTML=`<div class="urg-card"><h4>🆘 ${c.name}</h4>${c.nums.map(n=>`<div class="urg-num"><span>${n.l}</span><a href="tel:${n.n}">${n.n}</a></div>`).join('')}</div><p class="disclaimer">⚠️ Outil d'orientation uniquement.</p>`;
+}
+
+// ══════════════════════════════════════════
+// RESTART
+// ══════════════════════════════════════════
+function doRestart(){
+  S.gender='';S.main='';S.dur='';S.extras=[];
+  document.getElementById('f-name').value='';
+  document.getElementById('f-age').value='';
+  document.querySelectorAll('.opt').forEach(b=>b.classList.remove('on'));
+  if(leafMap){try{leafMap.remove();}catch(e){}leafMap=null;}
+  switchTab('home');
+}
+
+// Init
+searchDiseases('');
+</script>
+</body>
+</html>
